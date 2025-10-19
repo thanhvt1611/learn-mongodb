@@ -1,0 +1,48 @@
+{
+  "name": "analytics-system",
+  "version": "1.0.0",
+  "description": "Analytics and reporting system with MongoDB",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "setup": "node scripts/setup.js",
+    "seed": "node scripts/seed.js",
+    "jobs:daily": "node src/jobs/updateDailyStats.js",
+    "jobs:clean": "node src/jobs/cleanOldEvents.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:performance": "node tests/performance.js"
+  },
+  "keywords": [
+    "mongodb",
+    "analytics",
+    "reporting",
+    "aggregation",
+    "nodejs",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongodb": "^6.3.0",
+    "dotenv": "^16.3.1",
+    "redis": "^4.6.11",
+    "joi": "^17.11.0",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5",
+    "morgan": "^1.10.0",
+    "date-fns": "^3.0.6",
+    "json2csv": "^6.0.0-alpha.2",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3"
+  }
+}
+

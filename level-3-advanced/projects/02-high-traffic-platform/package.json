@@ -1,0 +1,82 @@
+{
+  "name": "high-traffic-platform",
+  "version": "1.0.0",
+  "description": "High-traffic platform with performance optimization and caching",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "start:monitor": "concurrently \"npm start\" \"npm run monitor\"",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:integration": "jest --testPathPattern=tests/integration",
+    "lint": "eslint src/**/*.js",
+    "lint:fix": "eslint src/**/*.js --fix",
+    "setup:cluster": "bash scripts/setup-cluster.sh",
+    "setup:db": "node scripts/init-database.js",
+    "seed": "node scripts/seed-data.js",
+    "load-test": "node scripts/load-test.js",
+    "stress-test": "node scripts/stress-test.js",
+    "test:report": "node scripts/generate-report.js",
+    "monitor": "node scripts/monitor.js",
+    "cache:warm": "node scripts/warm-cache.js",
+    "cache:clear": "node scripts/clear-cache.js",
+    "benchmark": "node scripts/benchmark.js"
+  },
+  "keywords": [
+    "mongodb",
+    "redis",
+    "high-traffic",
+    "performance",
+    "caching",
+    "scalability"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongodb": "^6.3.0",
+    "redis": "^4.6.11",
+    "dotenv": "^16.3.1",
+    "bcrypt": "^5.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "joi": "^17.11.0",
+    "helmet": "^7.1.0",
+    "cors": "^2.8.5",
+    "express-rate-limit": "^7.1.5",
+    "rate-limit-redis": "^4.2.0",
+    "morgan": "^1.10.0",
+    "winston": "^3.11.0",
+    "compression": "^1.7.4",
+    "prom-client": "^15.1.0",
+    "lru-cache": "^10.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "concurrently": "^8.2.2",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "artillery": "^2.0.3",
+    "k6": "^0.0.0",
+    "autocannon": "^7.14.0",
+    "eslint": "^8.55.0",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-plugin-import": "^2.29.1"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "coverageDirectory": "coverage",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/index.js"
+    ],
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ]
+  }
+}
+
