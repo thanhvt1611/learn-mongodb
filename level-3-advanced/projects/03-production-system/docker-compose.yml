@@ -1,0 +1,246 @@
+version: '3.8'
+
+services:
+  # Config Servers
+  config1:
+    image: mongo:7
+    container_name: config1
+    command: mongod --configsvr --replSet configReplSet --port 27019 --dbpath /data/db
+    volumes:
+      - config1-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  config2:
+    image: mongo:7
+    container_name: config2
+    command: mongod --configsvr --replSet configReplSet --port 27019 --dbpath /data/db
+    volumes:
+      - config2-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  config3:
+    image: mongo:7
+    container_name: config3
+    command: mongod --configsvr --replSet configReplSet --port 27019 --dbpath /data/db
+    volumes:
+      - config3-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Shard 1
+  shard1-primary:
+    image: mongo:7
+    container_name: shard1-primary
+    command: mongod --shardsvr --replSet shard1 --port 27018 --dbpath /data/db
+    volumes:
+      - shard1-primary-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  shard1-secondary1:
+    image: mongo:7
+    container_name: shard1-secondary1
+    command: mongod --shardsvr --replSet shard1 --port 27018 --dbpath /data/db
+    volumes:
+      - shard1-secondary1-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  shard1-secondary2:
+    image: mongo:7
+    container_name: shard1-secondary2
+    command: mongod --shardsvr --replSet shard1 --port 27018 --dbpath /data/db
+    volumes:
+      - shard1-secondary2-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Shard 2
+  shard2-primary:
+    image: mongo:7
+    container_name: shard2-primary
+    command: mongod --shardsvr --replSet shard2 --port 27018 --dbpath /data/db
+    volumes:
+      - shard2-primary-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  shard2-secondary1:
+    image: mongo:7
+    container_name: shard2-secondary1
+    command: mongod --shardsvr --replSet shard2 --port 27018 --dbpath /data/db
+    volumes:
+      - shard2-secondary1-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  shard2-secondary2:
+    image: mongo:7
+    container_name: shard2-secondary2
+    command: mongod --shardsvr --replSet shard2 --port 27018 --dbpath /data/db
+    volumes:
+      - shard2-secondary2-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Shard 3
+  shard3-primary:
+    image: mongo:7
+    container_name: shard3-primary
+    command: mongod --shardsvr --replSet shard3 --port 27018 --dbpath /data/db
+    volumes:
+      - shard3-primary-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  shard3-secondary1:
+    image: mongo:7
+    container_name: shard3-secondary1
+    command: mongod --shardsvr --replSet shard3 --port 27018 --dbpath /data/db
+    volumes:
+      - shard3-secondary1-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  shard3-secondary2:
+    image: mongo:7
+    container_name: shard3-secondary2
+    command: mongod --shardsvr --replSet shard3 --port 27018 --dbpath /data/db
+    volumes:
+      - shard3-secondary2-data:/data/db
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # mongos Routers
+  mongos1:
+    image: mongo:7
+    container_name: mongos1
+    command: mongos --configdb configReplSet/config1:27019,config2:27019,config3:27019 --bind_ip_all --port 27017
+    ports:
+      - "27017:27017"
+    depends_on:
+      - config1
+      - config2
+      - config3
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  mongos2:
+    image: mongo:7
+    container_name: mongos2
+    command: mongos --configdb configReplSet/config1:27019,config2:27019,config3:27019 --bind_ip_all --port 27017
+    ports:
+      - "27018:27017"
+    depends_on:
+      - config1
+      - config2
+      - config3
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # API Server
+  api:
+    build: .
+    container_name: api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - MONGOS_URI=mongodb://mongos1:27017,mongos2:27017/ecommerce
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - mongos1
+      - mongos2
+      - redis
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+    depends_on:
+      - prometheus
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+volumes:
+  config1-data:
+  config2-data:
+  config3-data:
+  shard1-primary-data:
+  shard1-secondary1-data:
+  shard1-secondary2-data:
+  shard2-primary-data:
+  shard2-secondary1-data:
+  shard2-secondary2-data:
+  shard3-primary-data:
+  shard3-secondary1-data:
+  shard3-secondary2-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  ecommerce-network:
+    driver: bridge
+
